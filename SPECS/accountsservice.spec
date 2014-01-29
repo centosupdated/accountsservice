@@ -2,7 +2,7 @@
 
 Name:           accountsservice
 Version:        0.6.35
-Release:        2%{?dist}
+Release:        7%{?dist}
 Summary:        D-Bus interfaces for querying and manipulating user account information
 
 Group:          System Environment/Daemons
@@ -30,6 +30,9 @@ Requires(postun): systemd-units
 
 Patch0: rip-out-extension-interface.patch
 Patch1: 0001-Avoid-deleting-the-root-user.patch
+Patch2: fix-user-classification-logic.patch
+Patch3: userdel-f.patch
+Patch4: fix-leak.patch
 
 %package libs
 Summary: Client-side library to talk to accountsservice
@@ -62,10 +65,13 @@ of these interfaces, based on the useradd, usermod and userdel commands.
 %setup -q
 %patch0 -p1 -b .rip-out-extension-interface
 %patch1 -p1 -b .dont-delete-root
+%patch2 -p1 -b .fix-user-classification-logic
+%patch3 -p1 -b .userdel-f
+%patch4 -p1 -b .fix-leak
 
 %build
 autoreconf -f -i
-%configure
+%configure --enable-user-heuristics
 make %{?_smp_mflags}
 
 
@@ -116,6 +122,25 @@ rm $RPM_BUILD_ROOT%{_libdir}/*.a
 %{_datadir}/gtk-doc/html/libaccountsservice/*
 
 %changelog
+* Wed Jan 29 2014 Ray Strode <rstrode@redhat.com> 0.6.35-7
+- Fix memory leak
+  Resolves: #1003033
+
+* Tue Jan 28 2014 Daniel Mach <dmach@redhat.com> - 0.6.35-6
+- Mass rebuild 2014-01-24
+
+* Fri Jan 10 2014 Matthias Clasen <mclasen@redhat.com> 0.6.35-5
+- Consistently call userdel -f
+Resolves: #1051629
+
+* Fri Dec 27 2013 Daniel Mach <dmach@redhat.com> - 0.6.35-4
+- Mass rebuild 2013-12-27
+
+* Tue Nov 19 2013 Ray Strode <rstrode@redhat.com> 0.6.35-3
+- Fix up user classification logic to work better with
+  remote users.
+  Resolves: #1029195
+
 * Fri Nov  1 2013 Matthias Clasen <mclasen@redhat.com> 0.6.35-2
 - Refuse to delete the root user
 - Resolves: #1002973
