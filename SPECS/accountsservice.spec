@@ -2,7 +2,7 @@
 
 Name:           accountsservice
 Version:        0.6.35
-Release:        7%{?dist}
+Release:        9%{?dist}
 Summary:        D-Bus interfaces for querying and manipulating user account information
 
 Group:          System Environment/Daemons
@@ -33,6 +33,8 @@ Patch1: 0001-Avoid-deleting-the-root-user.patch
 Patch2: fix-user-classification-logic.patch
 Patch3: userdel-f.patch
 Patch4: fix-leak.patch
+Patch5: 0001-Add-asynchronous-api-for-user-uncaching.patch
+Patch6: 0001-systemd-ensure-that-accounts-service-starts-after-NS.patch
 
 %package libs
 Summary: Client-side library to talk to accountsservice
@@ -68,6 +70,8 @@ of these interfaces, based on the useradd, usermod and userdel commands.
 %patch2 -p1 -b .fix-user-classification-logic
 %patch3 -p1 -b .userdel-f
 %patch4 -p1 -b .fix-leak
+%patch5 -p1 -b .async-api-uncaching
+%patch6 -p1 -b .start-after-nsswitch
 
 %build
 autoreconf -f -i
@@ -122,6 +126,14 @@ rm $RPM_BUILD_ROOT%{_libdir}/*.a
 %{_datadir}/gtk-doc/html/libaccountsservice/*
 
 %changelog
+* Mon Jun 08 2015 Ray Strode <rstrode@redhat.com> 0.6.35-9
+- Start after nsswitch and ypbind
+  Resolves: #1217439
+
+* Tue Jun 2 2015 Ondrej Holy <oholy@redhat.com> 0.6.35-8
+- Add asynchronous api for user uncaching
+  Resolves: #1147999
+
 * Wed Jan 29 2014 Ray Strode <rstrode@redhat.com> 0.6.35-7
 - Fix memory leak
   Resolves: #1003033
