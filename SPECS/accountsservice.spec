@@ -2,7 +2,7 @@
 
 Name:           accountsservice
 Version:        0.6.35
-Release:        9%{?dist}
+Release:        12%{?dist}
 Summary:        D-Bus interfaces for querying and manipulating user account information
 
 Group:          System Environment/Daemons
@@ -35,6 +35,10 @@ Patch3: userdel-f.patch
 Patch4: fix-leak.patch
 Patch5: 0001-Add-asynchronous-api-for-user-uncaching.patch
 Patch6: 0001-systemd-ensure-that-accounts-service-starts-after-NS.patch
+Patch7: scale-better.patch
+Patch8: fix-log-leak.patch
+Patch9: 0001-user-classify-exclude-nologin-users.patch
+Patch10: 0001-configure-actually-define-HAVE_GETUSERSHELL.patch
 
 %package libs
 Summary: Client-side library to talk to accountsservice
@@ -72,6 +76,10 @@ of these interfaces, based on the useradd, usermod and userdel commands.
 %patch4 -p1 -b .fix-leak
 %patch5 -p1 -b .async-api-uncaching
 %patch6 -p1 -b .start-after-nsswitch
+%patch7 -p1 -b .scale-better
+%patch8 -p1 -b .fix-log-leak
+%patch9 -p1 -b .hide-nologin-users
+%patch10 -p1 -b .define-HAVE_GETUSERSHELL
 
 %build
 autoreconf -f -i
@@ -126,6 +134,21 @@ rm $RPM_BUILD_ROOT%{_libdir}/*.a
 %{_datadir}/gtk-doc/html/libaccountsservice/*
 
 %changelog
+* Tue Sep 06 2016 Ray Strode <rstrode@redhat.com> - 0.6.35-12
+- hide users with /sbin/nologin shell
+  Resolves: #1341276
+
+* Fri Jul 01 2016 Ray Strode <rstrode@redhat.com> - 0.6.35-11
+- address minor bug in previous patch
+  Related: #1220904
+
+- fix memory leak in log handler
+  Resolves: #1292543
+
+* Thu Jun 30 2016 Ray Strode <rstrode@redhat.com> - 0.6.35-10
+- scale to a large number of remote users better
+  Resolves: #1220904
+
 * Mon Jun 08 2015 Ray Strode <rstrode@redhat.com> 0.6.35-9
 - Start after nsswitch and ypbind
   Resolves: #1217439
