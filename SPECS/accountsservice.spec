@@ -2,7 +2,7 @@
 
 Name:           accountsservice
 Version:        0.6.35
-Release:        12%{?dist}
+Release:        14%{?dist}
 Summary:        D-Bus interfaces for querying and manipulating user account information
 
 Group:          System Environment/Daemons
@@ -39,6 +39,8 @@ Patch7: scale-better.patch
 Patch8: fix-log-leak.patch
 Patch9: 0001-user-classify-exclude-nologin-users.patch
 Patch10: 0001-configure-actually-define-HAVE_GETUSERSHELL.patch
+Patch11: 0001-daemon-make-sure-explicitly-requested-users-aren-t-l.patch
+Patch12: 0001-daemon-don-t-treat-explicitly-requested-users-as-cac.patch
 
 %package libs
 Summary: Client-side library to talk to accountsservice
@@ -80,6 +82,8 @@ of these interfaces, based on the useradd, usermod and userdel commands.
 %patch8 -p1 -b .fix-log-leak
 %patch9 -p1 -b .hide-nologin-users
 %patch10 -p1 -b .define-HAVE_GETUSERSHELL
+%patch11 -p1 -b .crashfix
+%patch12 -p1 -b .uncache-fix
 
 %build
 autoreconf -f -i
@@ -134,6 +138,14 @@ rm $RPM_BUILD_ROOT%{_libdir}/*.a
 %{_datadir}/gtk-doc/html/libaccountsservice/*
 
 %changelog
+* Mon May 15 2017 Ray Strode <rstrode@redhat.com> - 0.6.35-14
+- address uncache regression introduced in last commit
+  Related: #1432602
+
+* Mon Apr 24 2017 Ray Strode <rstrode@redhat.com> - 0.6.35-13
+- address libaccountsservice crash when /etc/passwd changes
+  Resolves: #1432602
+
 * Tue Sep 06 2016 Ray Strode <rstrode@redhat.com> - 0.6.35-12
 - hide users with /sbin/nologin shell
   Resolves: #1341276
