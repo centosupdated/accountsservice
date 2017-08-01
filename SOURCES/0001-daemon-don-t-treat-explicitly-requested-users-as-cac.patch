@@ -1,4 +1,4 @@
-From 83567748f5f5c4eabc233680a553f3edd803a24d Mon Sep 17 00:00:00 2001
+From 59235d291c9aac5f68e17cc927f142cf5e532e46 Mon Sep 17 00:00:00 2001
 From: Ray Strode <rstrode@redhat.com>
 Date: Thu, 4 May 2017 12:04:05 -0400
 Subject: [PATCH] daemon: don't treat explicitly requested users as "cached"
@@ -12,8 +12,6 @@ been explicitly requested in order to uncache it.  So trying
 to uncache a user inadvertently caches the user.
 
 This commit fixes that.
-
-https://bugs.freedesktop.org/show_bug.cgi?id=101052
 ---
  src/daemon.c | 71 +++++++++++++++++++++++++++++++++++++++---------------------
  src/user.c   | 17 +++++++++++++++
@@ -21,10 +19,10 @@ https://bugs.freedesktop.org/show_bug.cgi?id=101052
  3 files changed, 66 insertions(+), 25 deletions(-)
 
 diff --git a/src/daemon.c b/src/daemon.c
-index 4586eff..fce5a60 100644
+index 312394a..6e3e4b3 100644
 --- a/src/daemon.c
 +++ b/src/daemon.c
-@@ -481,100 +481,108 @@ entry_generator_requested_users (Daemon       *daemon,
+@@ -329,100 +329,108 @@ entry_generator_requested_users (Daemon       *daemon,
                  while (node != NULL) {
                          const char *name;
  
@@ -102,20 +100,20 @@ index 4586eff..fce5a60 100644
 +                        } else {
 +                                g_object_ref (user);
 +                        }
-+
-+                        /* freeze & update users not already in the new list */
-+                        g_object_freeze_notify (G_OBJECT (user));
-+                        user_update_from_pwent (user, pwent, spent);
  
 -                /* freeze & update users not already in the new list */
 -                g_object_freeze_notify (G_OBJECT (user));
 -                user_update_from_pwent (user, pwent, spent);
-+                        g_hash_table_insert (users, g_strdup (user_get_user_name (user)), user);
-+                        g_debug ("loaded user: %s", user_get_user_name (user));
-+                }
++                        /* freeze & update users not already in the new list */
++                        g_object_freeze_notify (G_OBJECT (user));
++                        user_update_from_pwent (user, pwent, spent);
  
 -                g_hash_table_insert (users, g_strdup (user_get_user_name (user)), user);
 -                g_debug ("loaded user: %s", user_get_user_name (user));
++                        g_hash_table_insert (users, g_strdup (user_get_user_name (user)), user);
++                        g_debug ("loaded user: %s", user_get_user_name (user));
++                }
++
 +                if (!explicitly_requested) {
 +                        user_set_cached (user, TRUE);
 +                }
@@ -149,7 +147,9 @@ index 4586eff..fce5a60 100644
  
          /*
           * NOTE: As we load data from all the sources, notifies are
-@@ -586,71 +594,79 @@ reload_users (Daemon *daemon)
+@@ -432,71 +440,79 @@ reload_users (Daemon *daemon)
+ 
+         /* Load the local users into our hash table */
          load_entries (daemon, users, FALSE, entry_generator_fgetpwent);
          local = g_hash_table_new (g_str_hash, g_str_equal);
          g_hash_table_iter_init (&iter, users);
@@ -162,9 +162,7 @@ index 4586eff..fce5a60 100644
          /* Now add/update users from other sources, possibly non-local */
          load_entries (daemon, users, FALSE, entry_generator_cachedir);
  
- #ifdef HAVE_UTMPX_H
-         wtmp_update_login_frequencies (users);
- #endif
+         wtmp_helper_update_login_frequencies (users);
  
          /* Mark which users are local, which are not */
          g_hash_table_iter_init (&iter, users);
@@ -231,7 +229,7 @@ index 4586eff..fce5a60 100644
          gboolean enabled;
          gchar *name = NULL;
          GError *error = NULL;
-@@ -1063,60 +1079,65 @@ list_user_data_new (Daemon                *daemon,
+@@ -911,60 +927,65 @@ list_user_data_new (Daemon                *daemon,
  static void
  list_user_data_free (ListUserData *data)
  {
@@ -297,7 +295,7 @@ index 4586eff..fce5a60 100644
          else {
                  finish_list_cached_users (data);
          }
-@@ -1303,123 +1324,123 @@ daemon_cache_user (AccountsAccounts      *accounts,
+@@ -1151,123 +1172,123 @@ daemon_cache_user (AccountsAccounts      *accounts,
  static void
  daemon_uncache_user_authorized_cb (Daemon                *daemon,
                                     User                  *dummy,
@@ -429,16 +427,10 @@ index 4586eff..fce5a60 100644
                  g_error_free (error);
                  return;
 diff --git a/src/user.c b/src/user.c
-index 247ca2f..056be2f 100644
+index 802d07a..a83cfe4 100644
 --- a/src/user.c
 +++ b/src/user.c
-@@ -77,60 +77,61 @@ struct User {
- 
-         GDBusConnection *system_bus_connection;
-         gchar *object_path;
- 
-         Daemon       *daemon;
- 
+@@ -83,60 +83,61 @@ struct User {
          GKeyFile     *keyfile;
  
          uid_t         uid;
@@ -456,6 +448,12 @@ index 247ca2f..056be2f 100644
          gchar        *location;
          guint64       login_frequency;
          gint64        login_time;
+         gint64        expiration_time;
+         gint64        last_change_time;
+         gint64        min_days_between_changes;
+         gint64        max_days_between_changes;
+         gint64        days_to_warn;
+         gint64        days_after_expiration_until_lock;
          GVariant     *login_history;
          gchar        *icon_file;
          gchar        *default_icon_file;
@@ -464,6 +462,9 @@ index 247ca2f..056be2f 100644
          gboolean      system_account;
          gboolean      local_account;
 +        gboolean      cached;
+ 
+         guint        *extension_ids;
+         guint         n_extension_ids;
  };
  
  typedef struct UserClass
@@ -491,10 +492,7 @@ index 247ca2f..056be2f 100644
                  g_debug (ADMIN_GROUP " group not found");
                  return ACCOUNT_TYPE_STANDARD;
          }
- 
-         for (i = 0; grp->gr_mem[i] != NULL; i++) {
-                 if (g_strcmp0 (grp->gr_mem[i], pwent->pw_name) == 0) {
-@@ -323,109 +324,112 @@ user_update_from_keyfile (User     *user,
+@@ -339,109 +340,112 @@ user_update_from_keyfile (User     *user,
                  user->location = s;
                  g_object_notify (G_OBJECT (user), "location");
          }
@@ -607,7 +605,7 @@ index 247ca2f..056be2f 100644
  
  static void
  move_extra_data (const gchar *old_name,
-@@ -524,60 +528,73 @@ user_get_user_name (User *user)
+@@ -810,60 +814,73 @@ user_get_user_name (User *user)
  gboolean
  user_get_system_account (User *user)
  {
