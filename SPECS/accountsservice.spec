@@ -2,7 +2,7 @@
 
 Name:           accountsservice
 Version:        0.6.45
-Release:        2%{?dist}
+Release:        3%{?dist}.1
 Summary:        D-Bus interfaces for querying and manipulating user account information
 
 Group:          System Environment/Daemons
@@ -28,6 +28,20 @@ Requires(preun): systemd-units
 Requires(postun): systemd-units
 
 Patch0: 0001-daemon-don-t-treat-explicitly-requested-users-as-cac.patch
+Patch1: 0001-lib-move-g_object_ref-call-for-clarity.patch
+Patch2: 0002-lib-leak-fix.patch
+Patch3: 0003-lib-another-leak-fix.patch
+Patch4: 0004-daemon-don-t-send-spurious-change-signals-when-wtmp-.patch
+Patch5: 0005-lib-consolidate-change-notification.patch
+Patch6: 0006-daemon-add-new-HasMultipleUsers-and-HasNoUsers-prope.patch
+Patch7: 0007-lib-use-new-has-multiple-users-property-from-account.patch
+Patch8: 0008-lib-factor-user-loading-functions-into-helpers.patch
+Patch9: 0009-lib-move-accounts-proxy-creation-to-helper.patch
+Patch10: 0010-lib-retry-connecting-to-accountsservice-when-loading.patch
+Patch11: 0011-lib-simplify-code-dramatically.patch
+Patch12: 0012-lib-don-t-track-user-added-user-removed-until-we-get.patch
+Patch13: 0013-lib-only-track-users-after-act_user_manager_list_use.patch
+Patch14: 0014-lib-fix-crasher-if-accounts-proxy-is-unavailable.patch
 
 %package libs
 Summary: Client-side library to talk to accountsservice
@@ -110,6 +124,14 @@ rm $RPM_BUILD_ROOT%{_libdir}/*.a
 %{_datadir}/gtk-doc/html/libaccountsservice/*
 
 %changelog
+* Fri Nov 03 2017 Ray Strode <rstrode@redhat.com> - 0.6.45-3.1
+- Fix crasher introduced in -3
+  Related: #1474579, 1509261
+
+* Wed Sep 27 2017 Ray Strode <rstrode@redhat.com> - 0.6.45-3
+- Various fixes to increase scalability
+  Related: #1474579
+
 * Mon May 15 2017 Ray Strode <rstrode@redhat.com> - 0.6.45-2
 - Don't tread explicitly requested users as cached
   Fixes UncacheUser operation.
