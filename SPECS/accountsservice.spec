@@ -2,7 +2,7 @@
 
 Name:           accountsservice
 Version:        0.6.45
-Release:        3%{?dist}.1
+Release:        7%{?dist}
 Summary:        D-Bus interfaces for querying and manipulating user account information
 
 Group:          System Environment/Daemons
@@ -42,6 +42,9 @@ Patch11: 0011-lib-simplify-code-dramatically.patch
 Patch12: 0012-lib-don-t-track-user-added-user-removed-until-we-get.patch
 Patch13: 0013-lib-only-track-users-after-act_user_manager_list_use.patch
 Patch14: 0014-lib-fix-crasher-if-accounts-proxy-is-unavailable.patch
+Patch15: 0015-act-user-Prevent-segfault-if-accounts_proxy-is-not-c.patch
+Patch16: 0016-daemon-don-t-return-account-expiration-policy-if-not.patch
+Patch17: 0017-lib-don-t-try-to-update-login-frequency-manually.patch
 
 %package libs
 Summary: Client-side library to talk to accountsservice
@@ -124,7 +127,20 @@ rm $RPM_BUILD_ROOT%{_libdir}/*.a
 %{_datadir}/gtk-doc/html/libaccountsservice/*
 
 %changelog
-* Fri Nov 03 2017 Ray Strode <rstrode@redhat.com> - 0.6.45-3.1
+* Wed Feb 14 2018 Ray Strode <rstrode@redhat.com> - 0.6.45-7
+- Fix bug leading to harmless error in log
+  Resolves: #1544640
+
+* Wed Feb 07 2018 Ray Strode <rstrode@redhat.com> - 0.6.45-6
+- Don't return bogus password expiration policy when
+  shadow file is unavailable
+  Resolves: #1530659
+
+* Tue Jan 30 2018 Ray Strode <rstrode@redhat.com> - 0.6.45-5
+- Fix other crasher introduced in -3
+  Resolves: #1532252
+
+* Fri Nov 03 2017 Ray Strode <rstrode@redhat.com> - 0.6.45-4
 - Fix crasher introduced in -3
   Related: #1474579, 1509261
 
