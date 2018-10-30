@@ -1,13 +1,12 @@
 %global _hardened_build 1
 
 Name:           accountsservice
-Version:        0.6.45
-Release:        7%{?dist}
+Version:        0.6.50
+Release:        2%{?dist}
 Summary:        D-Bus interfaces for querying and manipulating user account information
-
-Group:          System Environment/Daemons
 License:        GPLv3+
-URL:            http://www.fedoraproject.org/wiki/Features/UserAccountDialog
+URL:            https://www.freedesktop.org/wiki/Software/AccountsService/
+
 #VCS: git:git://git.freedesktop.org/accountsservice
 Source0:        http://www.freedesktop.org/software/accountsservice/accountsservice-%{version}.tar.xz
 
@@ -23,32 +22,15 @@ BuildRequires:  git
 Requires:       polkit
 Requires:       shadow-utils
 
-Requires(post): systemd-units
-Requires(preun): systemd-units
-Requires(postun): systemd-units
+Patch0: 0001-lib-don-t-set-loaded-state-until-seat-is-fetched.patch
 
-Patch0: 0001-daemon-don-t-treat-explicitly-requested-users-as-cac.patch
-Patch1: 0001-lib-move-g_object_ref-call-for-clarity.patch
-Patch2: 0002-lib-leak-fix.patch
-Patch3: 0003-lib-another-leak-fix.patch
-Patch4: 0004-daemon-don-t-send-spurious-change-signals-when-wtmp-.patch
-Patch5: 0005-lib-consolidate-change-notification.patch
-Patch6: 0006-daemon-add-new-HasMultipleUsers-and-HasNoUsers-prope.patch
-Patch7: 0007-lib-use-new-has-multiple-users-property-from-account.patch
-Patch8: 0008-lib-factor-user-loading-functions-into-helpers.patch
-Patch9: 0009-lib-move-accounts-proxy-creation-to-helper.patch
-Patch10: 0010-lib-retry-connecting-to-accountsservice-when-loading.patch
-Patch11: 0011-lib-simplify-code-dramatically.patch
-Patch12: 0012-lib-don-t-track-user-added-user-removed-until-we-get.patch
-Patch13: 0013-lib-only-track-users-after-act_user_manager_list_use.patch
-Patch14: 0014-lib-fix-crasher-if-accounts-proxy-is-unavailable.patch
-Patch15: 0015-act-user-Prevent-segfault-if-accounts_proxy-is-not-c.patch
-Patch16: 0016-daemon-don-t-return-account-expiration-policy-if-not.patch
-Patch17: 0017-lib-don-t-try-to-update-login-frequency-manually.patch
+%description
+The accountsservice project provides a set of D-Bus interfaces for
+querying and manipulating user account information and an implementation
+of these interfaces, based on the useradd, usermod and userdel commands.
 
 %package libs
 Summary: Client-side library to talk to accountsservice
-Group: Development/Libraries
 Requires: %{name} = %{version}-%{release}
 
 %description libs
@@ -56,21 +38,13 @@ The accountsservice-libs package contains a library that can
 be used by applications that want to interact with the accountsservice
 daemon.
 
-
 %package devel
 Summary: Development files for accountsservice-libs
-Group: Development/Libraries
 Requires: %{name}-libs = %{version}-%{release}
 
 %description devel
 The accountsservice-devel package contains headers and other
 files needed to build applications that use accountsservice-libs.
-
-
-%description
-The accountsservice project provides a set of D-Bus interfaces for
-querying and manipulating user account information and an implementation
-of these interfaces, based on the useradd, usermod and userdel commands.
 
 
 %prep
@@ -127,6 +101,20 @@ rm $RPM_BUILD_ROOT%{_libdir}/*.a
 %{_datadir}/gtk-doc/html/libaccountsservice/*
 
 %changelog
+* Thu Jul 19 2018 Ray Strode <rstrode@redhat.com> - 0.6.50-2
+- Fix user switching
+  Resolves: #1597350
+
+* Thu Jul 19 2018 Ray Strode <rstrode@redhat.com> - 0.6.50-1
+- Update to 0.6.50
+  Related: #1576538
+  Related:  1596735
+  Related:  1602918
+
+* Fri Jun 01 2018 Richard Hughes <rhughes@redhat.com> - 0.6.49-1
+- Update to 0.6.49
+  Resolves: #1576538
+
 * Wed Feb 14 2018 Ray Strode <rstrode@redhat.com> - 0.6.45-7
 - Fix bug leading to harmless error in log
   Resolves: #1544640
