@@ -2,7 +2,7 @@
 
 Name:           accountsservice
 Version:        0.6.50
-Release:        2%{?dist}
+Release:        4%{?dist}.1
 Summary:        D-Bus interfaces for querying and manipulating user account information
 License:        GPLv3+
 URL:            https://www.freedesktop.org/wiki/Software/AccountsService/
@@ -23,6 +23,8 @@ Requires:       polkit
 Requires:       shadow-utils
 
 Patch0: 0001-lib-don-t-set-loaded-state-until-seat-is-fetched.patch
+
+Patch10001: 0001-data-don-t-send-change-updates-for-login-history.patch
 
 %description
 The accountsservice project provides a set of D-Bus interfaces for
@@ -101,6 +103,10 @@ rm $RPM_BUILD_ROOT%{_libdir}/*.a
 %{_datadir}/gtk-doc/html/libaccountsservice/*
 
 %changelog
+* Fri May 10 2019 Ray Strode <rstrode@redhat.com> - 0.6.50-4.1
+- Don't send change updates for login-history
+  Resolves: #1709190
+
 * Thu Jul 19 2018 Ray Strode <rstrode@redhat.com> - 0.6.50-2
 - Fix user switching
   Resolves: #1597350
