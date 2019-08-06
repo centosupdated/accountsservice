@@ -2,7 +2,7 @@
 
 Name:           accountsservice
 Version:        0.6.50
-Release:        4%{?dist}.1
+Release:        5%{?dist}
 Summary:        D-Bus interfaces for querying and manipulating user account information
 License:        GPLv3+
 URL:            https://www.freedesktop.org/wiki/Software/AccountsService/
@@ -103,9 +103,9 @@ rm $RPM_BUILD_ROOT%{_libdir}/*.a
 %{_datadir}/gtk-doc/html/libaccountsservice/*
 
 %changelog
-* Fri May 10 2019 Ray Strode <rstrode@redhat.com> - 0.6.50-4.1
+* Fri May 10 2019 Ray Strode <rstrode@redhat.com> - 0.6.50-5
 - Don't send change updates for login-history
-  Resolves: #1709190
+  Resolves: #1708741
 
 * Thu Jul 19 2018 Ray Strode <rstrode@redhat.com> - 0.6.50-2
 - Fix user switching
