@@ -2,7 +2,7 @@
 
 Name:           accountsservice
 Version:        0.6.50
-Release:        5%{?dist}
+Release:        6%{?dist}
 Summary:        D-Bus interfaces for querying and manipulating user account information
 License:        GPLv3+
 URL:            https://www.freedesktop.org/wiki/Software/AccountsService/
@@ -25,6 +25,8 @@ Requires:       shadow-utils
 Patch0: 0001-lib-don-t-set-loaded-state-until-seat-is-fetched.patch
 
 Patch10001: 0001-data-don-t-send-change-updates-for-login-history.patch
+
+Patch20001: 0001-daemon-ensure-cache-files-for-system-users-are-proce.patch
 
 %description
 The accountsservice project provides a set of D-Bus interfaces for
@@ -103,6 +105,10 @@ rm $RPM_BUILD_ROOT%{_libdir}/*.a
 %{_datadir}/gtk-doc/html/libaccountsservice/*
 
 %changelog
+* Mon Jun 17 2019 Ray Strode <rstrode@redhat.com> - 0.6.50-6
+- Make sure cache file is read for root user
+  Resolves: #1741098
+
 * Fri May 10 2019 Ray Strode <rstrode@redhat.com> - 0.6.50-5
 - Don't send change updates for login-history
   Resolves: #1708741
