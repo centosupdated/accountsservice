@@ -2,7 +2,7 @@
 
 Name:           accountsservice
 Version:        0.6.50
-Release:        7%{?dist}
+Release:        8%{?dist}
 Summary:        D-Bus interfaces for querying and manipulating user account information
 License:        GPLv3+
 URL:            https://www.freedesktop.org/wiki/Software/AccountsService/
@@ -27,6 +27,8 @@ Patch10:        0001-daemon-Fix-warnings-about-type-punning.patch
 Patch20:        0001-lib-don-t-set-loaded-state-until-seat-is-fetched.patch
 
 Patch30:        0001-data-don-t-send-change-updates-for-login-history.patch
+
+Patch40:        0001-daemon-if-no-local-users-check-if-machine-is-enrolle.patch
 
 Patch90:        0001-lib-save-os-when-creating-user.patch
 
@@ -113,6 +115,10 @@ rm $RPM_BUILD_ROOT%{_libdir}/*.a
 %{_datadir}/gtk-doc/html/libaccountsservice/*
 
 %changelog
+* Sun Dec 15 2019 Ray Strode <rstrode@redhat.com> - 0.6.50-8
+- Don't set HasNoUsers=true if realmd has providers
+  Related: #1750516
+
 * Mon Jun 17 2019 Ray Strode <rstrode@redhat.com> - 0.6.50-7
 - Don't send change updates for login history changes
   Resolves: #1713080
