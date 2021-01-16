@@ -1,8 +1,8 @@
 %global _hardened_build 1
 
 Name:           accountsservice
-Version:        0.6.50
-Release:        8%{?dist}
+Version:        0.6.55
+Release:        1%{?dist}
 Summary:        D-Bus interfaces for querying and manipulating user account information
 License:        GPLv3+
 URL:            https://www.freedesktop.org/wiki/Software/AccountsService/
@@ -10,31 +10,26 @@ URL:            https://www.freedesktop.org/wiki/Software/AccountsService/
 #VCS: git:git://git.freedesktop.org/accountsservice
 Source0:        http://www.freedesktop.org/software/accountsservice/accountsservice-%{version}.tar.xz
 
+BuildRequires:  gettext-devel
+BuildRequires:  pkgconfig(dbus-1)
 BuildRequires:  glib2-devel
 BuildRequires:  polkit-devel
-BuildRequires:  libtool, automake, autoconf, gettext-devel, intltool
 BuildRequires:  systemd
 BuildRequires:  systemd-devel
 BuildRequires:  gobject-introspection-devel
 BuildRequires:  gtk-doc
 BuildRequires:  git
-
-Patch01:        0001-user-add-new-Session-SessionType-properties-to-repla.patch
-Patch02:        0002-user-export-new-Saved-property.patch
-
-Patch10:        0001-daemon-Fix-warnings-about-type-punning.patch
-
-Patch20:        0001-lib-don-t-set-loaded-state-until-seat-is-fetched.patch
-
-Patch30:        0001-data-don-t-send-change-updates-for-login-history.patch
-
-Patch40:        0001-daemon-if-no-local-users-check-if-machine-is-enrolle.patch
-
-Patch90:        0001-lib-save-os-when-creating-user.patch
+BuildRequires:  meson
 
 Requires:       polkit
 Requires:       shadow-utils
 %{?systemd_requires}
+
+Patch10001:     0001-data-don-t-send-change-updates-for-login-history.patch
+
+Patch20001:     0001-daemon-if-no-local-users-check-if-machine-is-enrolle.patch
+
+Patch30001:     0001-lib-save-os-when-creating-user.patch
 
 %description
 The accountsservice project provides a set of D-Bus interfaces for
@@ -61,18 +56,15 @@ files needed to build applications that use accountsservice-libs.
 
 %prep
 %autosetup -S git
-autoreconf -f -i
 
 %build
-export CFLAGS="$RPM_OPT_FLAGS -fno-strict-aliasing"
-%configure --enable-user-heuristics
-make %{?_smp_mflags}
+%meson -Dgtk_doc=true -Dsystemd=true -Duser_heuristics=true
+%meson_build
 
 
 %install
-make install DESTDIR=$RPM_BUILD_ROOT
-rm $RPM_BUILD_ROOT%{_libdir}/*.la
-rm $RPM_BUILD_ROOT%{_libdir}/*.a
+%meson_install
+
 %find_lang accounts-service
 
 %ldconfig_scriptlets libs
@@ -88,7 +80,7 @@ rm $RPM_BUILD_ROOT%{_libdir}/*.a
 
 %files -f accounts-service.lang
 %license COPYING
-%doc README AUTHORS
+%doc README.md AUTHORS
 %{_sysconfdir}/dbus-1/system.d/org.freedesktop.Accounts.conf
 %{_libexecdir}/accounts-daemon
 %{_datadir}/dbus-1/interfaces/org.freedesktop.Accounts.xml
@@ -115,6 +107,10 @@ rm $RPM_BUILD_ROOT%{_libdir}/*.a
 %{_datadir}/gtk-doc/html/libaccountsservice/*
 
 %changelog
+* Fri Jan 15 2021 Ray Strode <rstrode@redhat.com> - 0.6.55-1
+- Rebase to 0.6.55
+  Resolves: #1846376
+
 * Sun Dec 15 2019 Ray Strode <rstrode@redhat.com> - 0.6.50-8
 - Don't set HasNoUsers=true if realmd has providers
   Related: #1750516
@@ -279,7 +275,7 @@ rm $RPM_BUILD_ROOT%{_libdir}/*.a
 - Fixes CVE-2012-2737 - local file disclosure
   Related:  #832532
 
-* Thu May 30 2012 Matthias Clasen <mclasen@redhatcom> 0.6.21-1
+* Thu May 31 2012 Matthias Clasen <mclasen@redhat.com> 0.6.21-1
 - Update to 0.6.21
 
 * Fri May 04 2012 Ray Strode <rstrode@redhat.com> 0.6.20-1

@@ -1,4 +1,4 @@
-From b4f85d66280affcb52e998661f782c2ab4f806a7 Mon Sep 17 00:00:00 2001
+From 50edc5e45bb984576506e7b2bfb4c267ac566099 Mon Sep 17 00:00:00 2001
 From: Ray Strode <rstrode@redhat.com>
 Date: Thu, 9 May 2019 14:58:34 -0400
 Subject: [PATCH] data: don't send change updates for login-history
@@ -84,5 +84,5 @@ index 8d3fe1c..3b839a3 100644
        <doc:description>
          <doc:para>
 -- 
-2.21.0
+2.27.0
 
