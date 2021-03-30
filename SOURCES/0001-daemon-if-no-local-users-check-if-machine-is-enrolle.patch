@@ -1,4 +1,4 @@
-From 967603c6823180b055c6f1b5e76b05c377076eda Mon Sep 17 00:00:00 2001
+From 54b207649979475ea7f1fa5eaaea94be31d20935 Mon Sep 17 00:00:00 2001
 From: Ray Strode <rstrode@redhat.com>
 Date: Fri, 13 Dec 2019 15:16:06 -0500
 Subject: [PATCH] daemon: if no local users, check if machine is enrolled in
@@ -11,59 +11,14 @@ and shouldn't have a local user.
 This commit detects that case, and avoids setting the HasNoUsers
 property.
 ---
- data/Makefile.am                |   1 +
  data/org.freedesktop.realmd.xml | 730 ++++++++++++++++++++++++++++++++
- src/Makefile.am                 |   5 +
- src/daemon.c                    |  61 ++-
+ src/daemon.c                    |  63 ++-
+ src/meson.build                 |   1 +
  src/org.freedesktop.realmd.xml  | 730 ++++++++++++++++++++++++++++++++
- 5 files changed, 1523 insertions(+), 4 deletions(-)
+ 4 files changed, 1520 insertions(+), 4 deletions(-)
  create mode 100644 data/org.freedesktop.realmd.xml
  create mode 100644 src/org.freedesktop.realmd.xml
 
-diff --git a/data/Makefile.am b/data/Makefile.am
-index 521c6c2..6cf5e30 100644
---- a/data/Makefile.am
-+++ b/data/Makefile.am
-@@ -7,38 +7,39 @@ dbusif_DATA = \
- dbusconfdir   = $(sysconfdir)/dbus-1/system.d
- dbusconf_DATA = org.freedesktop.Accounts.conf
- 
- servicedir       = $(datadir)/dbus-1/system-services
- service_in_files = org.freedesktop.Accounts.service.in
- service_DATA     = $(service_in_files:.service.in=.service)
- 
- $(service_DATA): $(service_in_files) Makefile
- 	@sed -e "s|\@libexecdir\@|$(libexecdir)|" $< >$@
- 
- policydir       = $(datadir)/polkit-1/actions
- policy_in_files = org.freedesktop.accounts.policy.in
- policy_DATA     = $(policy_in_files:.policy.in=.policy)
- 
- @INTLTOOL_POLICY_RULE@
- 
- if HAVE_SYSTEMD
- systemdsystemunit_DATA = \
- 	accounts-daemon.service
- 
- accounts-daemon.service: accounts-daemon.service.in
- 	@sed -e "s|\@libexecdir\@|$(libexecdir)|" $< >$@
- 
- endif
- 
- EXTRA_DIST = 			\
- 	$(dbusif_DATA)		\
- 	$(dbusconf_DATA)	\
- 	$(service_in_files)	\
- 	$(policy_in_files)      \
-+	org.freedesktop.realmd.xml	\
- 	accounts-daemon.service.in
- 
- DISTCLEANFILES = 		\
- 	$(service_DATA)		\
- 	$(policy_DATA)
- 
- CLEANFILES = \
- 	accounts-daemon.service
 diff --git a/data/org.freedesktop.realmd.xml b/data/org.freedesktop.realmd.xml
 new file mode 100644
 index 0000000..c34a47a
@@ -800,77 +755,8 @@ index 0000000..c34a47a
 +	</interface>
 +
 +</node>
-diff --git a/src/Makefile.am b/src/Makefile.am
-index f53e3e1..7a5b382 100644
---- a/src/Makefile.am
-+++ b/src/Makefile.am
-@@ -1,59 +1,64 @@
- NULL =
- BUILT_SOURCES =
- SUBDIRS = . libaccountsservice
- INCLUDES = 			\
- 	-DLOCALSTATEDIR=\""$(localstatedir)"\" \
- 	-DDATADIR=\""$(datadir)"\" \
- 	-DICONDIR=\"$(localstatedir)/lib/AccountsService/icons\" \
- 	-DUSERDIR=\"$(localstatedir)/lib/AccountsService/users\" \
- 	-I$(srcdir)		\
- 	-I$(builddir)		\
- 	$(ACCOUNTS_DAEMON_CFLAGS)	\
- 	$(WARN_CFLAGS)
- 
- noinst_LTLIBRARIES = libaccounts-generated.la
- 
- libaccounts_generated_la_SOURCES = \
- 	accounts-generated.c		\
- 	accounts-generated.h		\
- 	accounts-user-generated.c	\
- 	accounts-user-generated.h	\
-+	realmd-generated.c		\
-+	realmd-generated.h		\
- 	$(NULL)
- BUILT_SOURCES += $(libaccounts_generated_la_SOURCES)
- 
- accounts-generated.c accounts-generated.h: $(top_srcdir)/data/org.freedesktop.Accounts.xml Makefile
- 	gdbus-codegen --generate-c-code accounts-generated --c-namespace Accounts --interface-prefix=org.freedesktop. $(top_srcdir)/data/org.freedesktop.Accounts.xml
- 
- accounts-user-generated.c accounts-user-generated.h: $(top_srcdir)/data/org.freedesktop.Accounts.User.xml Makefile
- 	gdbus-codegen --generate-c-code accounts-user-generated --c-namespace Accounts --interface-prefix=org.freedesktop.Accounts. $(top_srcdir)/data/org.freedesktop.Accounts.User.xml
- 
-+realmd-generated.c realmd-generated.h: $(top_srcdir)/data/org.freedesktop.realmd.xml Makefile
-+	gdbus-codegen --c-generate-autocleanup all --c-generate-object-manager --generate-c-code realmd-generated --c-namespace Accounts --interface-prefix=org.freedesktop. $(top_srcdir)/data/org.freedesktop.realmd.xml
-+
- libexec_PROGRAMS = accounts-daemon
- 
- accounts_daemon_SOURCES = 	\
- 	$(enums_h_sources)	\
- 	types.h			\
- 	daemon.h		\
- 	daemon.c		\
- 	extensions.c		\
- 	user-classify.h		\
- 	user-classify.c		\
- 	user.h			\
- 	user.c			\
- 	util.h			\
- 	util.c			\
- 	wtmp-helper.h		\
- 	wtmp-helper.c		\
- 	main.c
- 
- accounts_daemon_LDADD = 	\
- 	libaccounts-generated.la	\
- 	$(ACCOUNTS_DAEMON_LIBS)
- 
- EXTRA_DIST = \
- 	fgetpwent.c	\
- 	$(NULL)
- 
- CLEANFILES = \
- 	$(BUILT_SOURCES) \
- 	*.gcda \
- 	*.gcno \
 diff --git a/src/daemon.c b/src/daemon.c
-index 00dff51..23e60ce 100644
+index c52bda3..5ce0216 100644
 --- a/src/daemon.c
 +++ b/src/daemon.c
 @@ -20,60 +20,61 @@
@@ -915,7 +801,7 @@ index 00dff51..23e60ce 100644
          PROP_DAEMON_VERSION
  };
  
- struct DaemonPrivate {
+ typedef struct {
          GDBusConnection *bus_connection;
  
          GHashTable *users;
@@ -930,12 +816,12 @@ index 00dff51..23e60ce 100644
          GFileMonitor *gdm_monitor;
          GFileMonitor *wtmp_monitor;
  
+         GQueue *pending_list_cached_users;
+ 
          guint reload_id;
          guint autologin_id;
  
-         PolkitAuthority *authority;
-         GHashTable *extension_ifaces;
-@@ -414,109 +415,164 @@ load_entries (Daemon             *daemon,
+@@ -425,110 +426,167 @@ load_entries (Daemon             *daemon,
                          } else {
                                  g_object_ref (user);
                          }
@@ -969,13 +855,14 @@ index 00dff51..23e60ce 100644
 +static gboolean
 +ensure_bus_connection (Daemon *daemon)
 +{
++        DaemonPrivate *priv = daemon_get_instance_private (daemon);
 +        g_autoptr (GError) error = NULL;
 +
-+        if (daemon->priv->bus_connection != NULL)
++        if (priv->bus_connection != NULL)
 +                return TRUE;
 +
-+        daemon->priv->bus_connection = g_bus_get_sync (G_BUS_TYPE_SYSTEM, NULL, &error);
-+        if (daemon->priv->bus_connection == NULL) {
++        priv->bus_connection = g_bus_get_sync (G_BUS_TYPE_SYSTEM, NULL, &error);
++        if (priv->bus_connection == NULL) {
 +                if (error != NULL)
 +                        g_critical ("error getting system bus: %s", error->message);
 +                return FALSE;
@@ -987,6 +874,7 @@ index 00dff51..23e60ce 100644
 +static gboolean
 +has_network_realms (Daemon *daemon)
 +{
++        DaemonPrivate *priv = daemon_get_instance_private (daemon);
 +        g_autoptr (AccountsRealmdProvider) realmd_provider = NULL;
 +        g_autoptr (GError) error = NULL;
 +        const char *const *realms = NULL;
@@ -995,7 +883,7 @@ index 00dff51..23e60ce 100644
 +                return FALSE;
 +        }
 +
-+        realmd_provider = accounts_realmd_provider_proxy_new_sync (daemon->priv->bus_connection,
++        realmd_provider = accounts_realmd_provider_proxy_new_sync (priv->bus_connection,
 +                                                                   G_DBUS_PROXY_FLAGS_NONE,
 +                                                                   "org.freedesktop.realmd",
 +                                                                   "/org/freedesktop/realmd",
@@ -1019,6 +907,7 @@ index 00dff51..23e60ce 100644
  static void
  reload_users (Daemon *daemon)
  {
+         DaemonPrivate *priv = daemon_get_instance_private (daemon);
          AccountsAccounts *accounts = ACCOUNTS_ACCOUNTS (daemon);
          gboolean had_no_users, has_no_users, had_multiple_users, has_multiple_users;
          GHashTable *users;
@@ -1080,8 +969,8 @@ index 00dff51..23e60ce 100644
                  accounts_accounts_set_has_multiple_users (accounts, has_multiple_users);
  
          /* Swap out the users */
-         old_users = daemon->priv->users;
-         daemon->priv->users = users;
+         old_users = priv->users;
+         priv->users = users;
  
          /* Remove all the old users */
          g_hash_table_iter_init (&iter, old_users);
@@ -1100,21 +989,20 @@ index 00dff51..23e60ce 100644
  
          /* Register all the new users */
          g_hash_table_iter_init (&iter, users);
-@@ -733,64 +789,61 @@ daemon_finalize (GObject *object)
-         Daemon *daemon;
+@@ -766,64 +824,61 @@ daemon_finalize (GObject *object)
+         priv = daemon_get_instance_private (daemon);
  
-         g_return_if_fail (IS_DAEMON (object));
+         if (priv->bus_connection != NULL)
+                 g_object_unref (priv->bus_connection);
  
-         daemon = DAEMON (object);
+         g_queue_free_full (priv->pending_list_cached_users,
+                            (GDestroyNotify) list_user_data_free);
  
-         if (daemon->priv->bus_connection != NULL)
-                 g_object_unref (daemon->priv->bus_connection);
+         g_list_free_full (priv->explicitly_requested_users, g_free);
  
-         g_list_free_full (daemon->priv->explicitly_requested_users, g_free);
+         g_hash_table_destroy (priv->users);
  
-         g_hash_table_destroy (daemon->priv->users);
- 
-         g_hash_table_unref (daemon->priv->extension_ifaces);
+         g_hash_table_unref (priv->extension_ifaces);
  
          G_OBJECT_CLASS (daemon_parent_class)->finalize (object);
  }
@@ -1122,17 +1010,18 @@ index 00dff51..23e60ce 100644
  static gboolean
  register_accounts_daemon (Daemon *daemon)
  {
+         DaemonPrivate *priv = daemon_get_instance_private (daemon);
          g_autoptr(GError) error = NULL;
  
-         daemon->priv->authority = polkit_authority_get_sync (NULL, &error);
-         if (daemon->priv->authority == NULL) {
+         priv->authority = polkit_authority_get_sync (NULL, &error);
+         if (priv->authority == NULL) {
                  if (error != NULL)
                          g_critical ("error getting polkit authority: %s", error->message);
                  return FALSE;
          }
  
--        daemon->priv->bus_connection = g_bus_get_sync (G_BUS_TYPE_SYSTEM, NULL, &error);
--        if (daemon->priv->bus_connection == NULL) {
+-        priv->bus_connection = g_bus_get_sync (G_BUS_TYPE_SYSTEM, NULL, &error);
+-        if (priv->bus_connection == NULL) {
 -                if (error != NULL)
 -                        g_critical ("error getting system bus: %s", error->message);
 +        if (!ensure_bus_connection (daemon)) {
@@ -1140,7 +1029,7 @@ index 00dff51..23e60ce 100644
          }
  
          if (!g_dbus_interface_skeleton_export (G_DBUS_INTERFACE_SKELETON (daemon),
-                                                daemon->priv->bus_connection,
+                                                priv->bus_connection,
                                                 "/org/freedesktop/Accounts",
                                                 &error)) {
                  if (error != NULL)
@@ -1166,6 +1055,49 @@ index 00dff51..23e60ce 100644
  }
  
  static void
+diff --git a/src/meson.build b/src/meson.build
+index 20d5276..3970749 100644
+--- a/src/meson.build
++++ b/src/meson.build
+@@ -1,37 +1,38 @@
+ sources = []
+ 
+ gdbus_headers = []
+ 
+ ifaces = [
+   ['accounts-generated', 'org.freedesktop.', 'Accounts'],
+   ['accounts-user-generated', act_namespace + '.', 'User'],
++  ['realmd-generated', 'org.freedesktop.', 'realmd'],
+ ]
+ 
+ foreach iface: ifaces
+   gdbus_sources = gnome.gdbus_codegen(
+     iface[0],
+     join_paths(data_dir, iface[1] + iface[2] + '.xml'),
+     interface_prefix: iface[1],
+     namespace: 'Accounts',
+   )
+   sources += gdbus_sources
+   gdbus_headers += gdbus_sources[1]
+ endforeach
+ 
+ deps = [
+   gio_dep,
+   gio_unix_dep,
+ ]
+ 
+ cflags = [
+   '-DLOCALSTATEDIR="@0@"'.format(act_localstatedir),
+   '-DDATADIR="@0@"'.format(act_datadir),
+   '-DICONDIR="@0@"'.format(join_paths(act_localstatedir, 'lib', 'AccountsService', 'icons')),
+   '-DUSERDIR="@0@"'.format(join_paths(act_localstatedir, 'lib', 'AccountsService', 'users')),
+ ]
+ 
+ libaccounts_generated = static_library(
+   'accounts-generated',
+   sources: sources,
+   include_directories: top_inc,
+   dependencies: deps,
 diff --git a/src/org.freedesktop.realmd.xml b/src/org.freedesktop.realmd.xml
 new file mode 100644
 index 0000000..c34a47a
@@ -1903,5 +1835,5 @@ index 0000000..c34a47a
 +
 +</node>
 -- 
-2.21.0
+2.27.0
 
