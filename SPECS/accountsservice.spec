@@ -2,13 +2,14 @@
 
 Name:           accountsservice
 Version:        0.6.55
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        D-Bus interfaces for querying and manipulating user account information
 License:        GPLv3+
 URL:            https://www.freedesktop.org/wiki/Software/AccountsService/
 
 #VCS: git:git://git.freedesktop.org/accountsservice
 Source0:        http://www.freedesktop.org/software/accountsservice/accountsservice-%{version}.tar.xz
+Source1:        user-template
 
 BuildRequires:  gettext-devel
 BuildRequires:  pkgconfig(dbus-1)
@@ -30,6 +31,8 @@ Patch10001:     0001-data-don-t-send-change-updates-for-login-history.patch
 Patch20001:     0001-daemon-if-no-local-users-check-if-machine-is-enrolle.patch
 
 Patch30001:     0001-lib-save-os-when-creating-user.patch
+
+Patch40001:     0001-user-Introduce-user-templates-for-setting-default-se.patch
 
 %description
 The accountsservice project provides a set of D-Bus interfaces for
@@ -65,6 +68,11 @@ files needed to build applications that use accountsservice-libs.
 %install
 %meson_install
 
+mkdir -p $RPM_BUILD_ROOT%{_datadir}/accountsservice/user-templates $RPM_BUILD_ROOT%{_sysconfdir}/accountsservice/user-templates
+cp $RPM_SOURCE_DIR/user-template $RPM_BUILD_ROOT%{_datadir}/accountsservice/user-templates/standard
+cp $RPM_SOURCE_DIR/user-template $RPM_BUILD_ROOT%{_datadir}/accountsservice/user-templates/administrator
+
+
 %find_lang accounts-service
 
 %ldconfig_scriptlets libs
@@ -81,6 +89,8 @@ files needed to build applications that use accountsservice-libs.
 %files -f accounts-service.lang
 %license COPYING
 %doc README.md AUTHORS
+%dir %{_sysconfdir}/accountsservice/user-templates
+%dir %{_sysconfdir}/accountsservice
 %{_sysconfdir}/dbus-1/system.d/org.freedesktop.Accounts.conf
 %{_libexecdir}/accounts-daemon
 %{_datadir}/dbus-1/interfaces/org.freedesktop.Accounts.xml
@@ -88,6 +98,8 @@ files needed to build applications that use accountsservice-libs.
 %{_datadir}/dbus-1/system-services/org.freedesktop.Accounts.service
 %{_datadir}/polkit-1/actions/org.freedesktop.accounts.policy
 %{_datadir}/accountsservice/interfaces/com.redhat.AccountsServiceUser.System.xml
+%{_datadir}/accountsservice/user-templates/administrator
+%{_datadir}/accountsservice/user-templates/standard
 %{_datadir}/dbus-1/interfaces/com.redhat.AccountsServiceUser.System.xml
 %dir %{_localstatedir}/lib/AccountsService/
 %dir %{_localstatedir}/lib/AccountsService/users
@@ -107,6 +119,10 @@ files needed to build applications that use accountsservice-libs.
 %{_datadir}/gtk-doc/html/libaccountsservice/*
 
 %changelog
+* Wed Aug 04 2021 Ray Strode <rstrode@redhat.com> - 0.6.55-2
+- Add support for user templates so user can specify default session
+  Resolves: #1812788
+
 * Fri Jan 15 2021 Ray Strode <rstrode@redhat.com> - 0.6.55-1
 - Rebase to 0.6.55
   Resolves: #1846376
