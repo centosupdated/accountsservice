@@ -2,7 +2,7 @@
 
 Name:           accountsservice
 Version:        0.6.55
-Release:        2%{?dist}
+Release:        3%{?dist}
 Summary:        D-Bus interfaces for querying and manipulating user account information
 License:        GPLv3+
 URL:            https://www.freedesktop.org/wiki/Software/AccountsService/
@@ -33,6 +33,9 @@ Patch20001:     0001-daemon-if-no-local-users-check-if-machine-is-enrolle.patch
 Patch30001:     0001-lib-save-os-when-creating-user.patch
 
 Patch40001:     0001-user-Introduce-user-templates-for-setting-default-se.patch
+
+Patch50001:     0001-daemon-Allow-SystemAccount-false-to-be-set-in-cache-.patch
+Patch50002:     0002-main-Allow-cache-files-to-be-marked-immutable.patch
 
 %description
 The accountsservice project provides a set of D-Bus interfaces for
@@ -119,6 +122,10 @@ cp $RPM_SOURCE_DIR/user-template $RPM_BUILD_ROOT%{_datadir}/accountsservice/user
 %{_datadir}/gtk-doc/html/libaccountsservice/*
 
 %changelog
+* Tue Oct 12 2021 Ray Strode <rstrode@redhat.com> - 0.6.55-3
+- Allow cache files to configure and override system accounts
+  Resolves: #2012331
+
 * Wed Aug 04 2021 Ray Strode <rstrode@redhat.com> - 0.6.55-2
 - Add support for user templates so user can specify default session
   Resolves: #1812788
