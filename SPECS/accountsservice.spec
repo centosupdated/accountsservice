@@ -2,13 +2,14 @@
 
 Name:           accountsservice
 Version:        0.6.55
-Release:        8%{?dist}
+Release:        9%{?dist}
 Summary:        D-Bus interfaces for querying and manipulating user account information
 License:        GPLv3+
 URL:            https://www.freedesktop.org/wiki/Software/AccountsService/
 
 #VCS: git:git://git.freedesktop.org/accountsservice
 Source0:        http://www.freedesktop.org/software/accountsservice/accountsservice-%{version}.tar.xz
+Source1:        user-template
 
 BuildRequires:  gettext-devel
 BuildRequires:  pkgconfig(dbus-1)
@@ -24,6 +25,17 @@ BuildRequires:  meson
 Requires:       polkit
 Requires:       shadow-utils
 %{?systemd_requires}
+
+Patch10001:     0001-data-don-t-send-change-updates-for-login-history.patch
+
+Patch20001:     0001-daemon-if-no-local-users-check-if-machine-is-enrolle.patch
+
+Patch30001:     0001-lib-save-os-when-creating-user.patch
+
+Patch40001:     0001-user-Introduce-user-templates-for-setting-default-se.patch
+
+Patch50001:     0001-daemon-Allow-SystemAccount-false-to-be-set-in-cache-.patch
+Patch50002:     0002-main-Allow-cache-files-to-be-marked-immutable.patch
 
 %description
 The accountsservice project provides a set of D-Bus interfaces for
@@ -59,6 +71,10 @@ files needed to build applications that use accountsservice-libs.
 %meson_install
 
 mkdir -p $RPM_BUILD_ROOT%{_datadir}/accountsservice/interfaces/
+mkdir -p $RPM_BUILD_ROOT%{_datadir}/accountsservice/user-templates $RPM_BUILD_ROOT%{_sysconfdir}/accountsservice/user-templates
+cp $RPM_SOURCE_DIR/user-template $RPM_BUILD_ROOT%{_datadir}/accountsservice/user-templates/standard
+cp $RPM_SOURCE_DIR/user-template $RPM_BUILD_ROOT%{_datadir}/accountsservice/user-templates/administrator
+
 
 %find_lang accounts-service
 
@@ -76,6 +92,8 @@ mkdir -p $RPM_BUILD_ROOT%{_datadir}/accountsservice/interfaces/
 %files -f accounts-service.lang
 %license COPYING
 %doc README.md AUTHORS
+%dir %{_sysconfdir}/accountsservice/user-templates
+%dir %{_sysconfdir}/accountsservice
 %{_sysconfdir}/dbus-1/system.d/org.freedesktop.Accounts.conf
 %{_libexecdir}/accounts-daemon
 %dir %{_datadir}/accountsservice/
@@ -84,6 +102,10 @@ mkdir -p $RPM_BUILD_ROOT%{_datadir}/accountsservice/interfaces/
 %{_datadir}/dbus-1/interfaces/org.freedesktop.Accounts.User.xml
 %{_datadir}/dbus-1/system-services/org.freedesktop.Accounts.service
 %{_datadir}/polkit-1/actions/org.freedesktop.accounts.policy
+%{_datadir}/accountsservice/interfaces/com.redhat.AccountsServiceUser.System.xml
+%{_datadir}/accountsservice/user-templates/administrator
+%{_datadir}/accountsservice/user-templates/standard
+%{_datadir}/dbus-1/interfaces/com.redhat.AccountsServiceUser.System.xml
 %dir %{_localstatedir}/lib/AccountsService/
 %dir %{_localstatedir}/lib/AccountsService/users
 %dir %{_localstatedir}/lib/AccountsService/icons
@@ -102,6 +124,10 @@ mkdir -p $RPM_BUILD_ROOT%{_datadir}/accountsservice/interfaces/
 %{_datadir}/gtk-doc/html/libaccountsservice/*
 
 %changelog
+* Mon Oct 25 2021 Ray Strode <rstrode@redhat.com> - 0.6.55-9
+- Bring in RHEL-8 patches
+  Resolves: #2014692
+
 * Mon Aug 09 2021 Mohan Boddu <mboddu@redhat.com> - 0.6.55-8
 - Rebuilt for IMA sigs, glibc 2.34, aarch64 flags
   Related: rhbz#1991688
@@ -383,4 +409,4 @@ mkdir -p $RPM_BUILD_ROOT%{_datadir}/accountsservice/interfaces/
 - Add missing directories to the filelist
 
 * Fri Jan 29 2010 Matthias Clasen <mclasen@redhat.com> 0.4-1
-- Initial packaging, based on work by Richard Hughes
+-
