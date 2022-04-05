@@ -2,7 +2,7 @@
 
 Name:           accountsservice
 Version:        0.6.55
-Release:        9%{?dist}
+Release:        10%{?dist}
 Summary:        D-Bus interfaces for querying and manipulating user account information
 License:        GPLv3+
 URL:            https://www.freedesktop.org/wiki/Software/AccountsService/
@@ -107,8 +107,8 @@ cp $RPM_SOURCE_DIR/user-template $RPM_BUILD_ROOT%{_datadir}/accountsservice/user
 %{_datadir}/accountsservice/user-templates/standard
 %{_datadir}/dbus-1/interfaces/com.redhat.AccountsServiceUser.System.xml
 %dir %{_localstatedir}/lib/AccountsService/
-%dir %{_localstatedir}/lib/AccountsService/users
-%dir %{_localstatedir}/lib/AccountsService/icons
+%attr(0700, root, root) %dir %{_localstatedir}/lib/AccountsService/users
+%attr(0775, root, root) %dir %{_localstatedir}/lib/AccountsService/icons
 %{_unitdir}/accounts-daemon.service
 
 %files libs
@@ -124,6 +124,11 @@ cp $RPM_SOURCE_DIR/user-template $RPM_BUILD_ROOT%{_datadir}/accountsservice/user
 %{_datadir}/gtk-doc/html/libaccountsservice/*
 
 %changelog
+* Thu Feb 24 2022 Ray Strode <rstrode@redhat.com> - 0.6.55-10
+- Synchronize permissions and group ownership for icon and users dirs
+  between rpm file manifest and daemon expectations.
+  Resolves: #2057576
+
 * Mon Oct 25 2021 Ray Strode <rstrode@redhat.com> - 0.6.55-9
 - Bring in RHEL-8 patches
   Resolves: #2014692
