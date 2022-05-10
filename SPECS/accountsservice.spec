@@ -2,7 +2,7 @@
 
 Name:           accountsservice
 Version:        0.6.55
-Release:        2%{?dist}.2
+Release:        4%{?dist}
 Summary:        D-Bus interfaces for querying and manipulating user account information
 License:        GPLv3+
 URL:            https://www.freedesktop.org/wiki/Software/AccountsService/
@@ -105,8 +105,8 @@ cp $RPM_SOURCE_DIR/user-template $RPM_BUILD_ROOT%{_datadir}/accountsservice/user
 %{_datadir}/accountsservice/user-templates/standard
 %{_datadir}/dbus-1/interfaces/com.redhat.AccountsServiceUser.System.xml
 %dir %{_localstatedir}/lib/AccountsService/
-%dir %{_localstatedir}/lib/AccountsService/users
-%dir %{_localstatedir}/lib/AccountsService/icons
+%attr(0700, root, root) %dir %{_localstatedir}/lib/AccountsService/users
+%attr(0775, root, root) %dir %{_localstatedir}/lib/AccountsService/icons
 %{_unitdir}/accounts-daemon.service
 
 %files libs
@@ -122,13 +122,14 @@ cp $RPM_SOURCE_DIR/user-template $RPM_BUILD_ROOT%{_datadir}/accountsservice/user
 %{_datadir}/gtk-doc/html/libaccountsservice/*
 
 %changelog
-* Mon Oct 18 2021 Tomas Pelka <tpelka@redhat.com> - 0.6.55-2.2
-- Bumb version and rebuild to resolve gating issue 
-  Resolves: #2013103
+* Mon Oct 25 2021 Ray Strode <rstrode@redhat.com> - 0.6.55-4
+- Synchronize permissions and group ownership for icon and users dirs
+  between rpm file manifest and daemon expectations
+  Resolves: #1919300
 
-* Tue Oct 12 2021 Ray Strode <rstrode@redhat.com> - 0.6.55-2.1
+* Tue Oct 12 2021 Ray Strode <rstrode@redhat.com> - 0.6.55-3
 - Allow cache files to configure and override system accounts
-  Resolves: #2013103
+  Resolves: #2012331
 
 * Wed Aug 04 2021 Ray Strode <rstrode@redhat.com> - 0.6.55-2
 - Add support for user templates so user can specify default session
